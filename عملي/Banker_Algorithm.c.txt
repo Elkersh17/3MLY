@@ -1,0 +1,91 @@
+#include <stdio.h>
+#include <stdbool.h>
+
+#define MAX_PROCESSES 10
+#define MAX_RESOURCES 10
+
+// Function to check if the system is in a safe state
+bool isSafe(int processes, int resources, int available[], int max[][MAX_RESOURCES], int allocation[][MAX_RESOURCES]) {
+    int need[MAX_PROCESSES][MAX_RESOURCES];
+    int work[MAX_RESOURCES];
+    bool finish[MAX_PROCESSES] = {false};
+
+    // Calculate the need matrix
+    for (int i = 0; i < processes; i++) {
+        for (int j = 0; j < resources; j++) {
+            need[i][j] = max[i][j] - allocation[i][j];
+        }
+    }
+
+    // Initialize work vector with available resources
+    for (int i = 0; i < resources; i++) {
+        work[i] = available[i];
+    }
+
+    int count = 0;
+    while (count < processes) {
+        bool found = false;  //cheak
+        for (int i = 0; i < processes; i++) {
+            if (!finish[i]) {
+                bool canExecute = true;
+                for (int j = 0; j < resources; j++) {
+                    if (need[i][j] > work[j]) {
+                        canExecute = false;
+                        break;
+                    }
+                }
+
+                if (canExecute) {
+                    // Release resources
+                    for (int j = 0; j < resources; j++) {
+                        work[j] += allocation[i][j];
+                    }
+                    finish[i] = true;
+                    count++;
+                    found = true;
+                }
+            }
+        }
+
+        if (!found) {
+            // No process can be executed
+            return false;
+        }
+    }
+
+    // All processes executed successfully
+    return true;
+}
+
+int main() {
+    int processes = 5; // Number of processes
+    int resources = 3; // Number of resources
+
+    int available[MAX_RESOURCES] = {3, 3, 2}; // Available resources
+
+    // Max resource matrix
+    int max[MAX_PROCESSES][MAX_RESOURCES] = {
+        {7, 5, 3},
+        {3, 2, 2},
+        {9, 0, 2},
+        {2, 2, 2},
+        {4, 3, 3}
+    };
+
+    // Allocation matrix
+    int allocation[MAX_PROCESSES][MAX_RESOURCES] = {
+        {3, 2, 2},
+        {2, 1, 1},
+        {7, 0, 1},
+        {0, 1, 0},
+        {0, 2, 1}
+    };
+
+    if (isSafe(processes, resources, available, max, allocation)) {
+        printf("System is in a safe state.\n");
+    } else {
+        printf("System is in an unsafe state.\n");
+    }
+
+    return 0;
+}

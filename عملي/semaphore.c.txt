@@ -1,0 +1,59 @@
+#include <stdio.h>
+#include<pthread.h>
+#include<stdlib.h>
+#include<unistd.h>
+#include<semaphore.h>
+sem_t mutex_sem;
+
+void *receive_mails(void* arg)
+{
+    sem_wait(&mutex_sem);
+    printf("\nEntered\n");
+    sleep(4);
+    printf("\nJust Exiting...\n");
+    sleep(2);
+    sem_post(&mutex_sem);
+    
+return NULL;
+}
+
+void *hamoksha(void* arg)
+{
+    sem_wait(&mutex_sem);
+    printf("\nEnt\n");
+    sleep(4);
+    printf("\nExiting...\n");
+    // sleep(2);
+    sem_post(&mutex_sem);
+    
+return NULL;
+}
+
+
+
+
+int main ()
+{
+    //Frist: assign thread
+
+pthread_t t1,t2,t3,t4;
+    //initialize semaphore
+sem_init(&mutex_sem,0,3);
+    //create threads
+pthread_create (&t1,NULL,&receive_mails,NULL);
+pthread_create (&t2,NULL,&receive_mails,NULL);
+pthread_create (&t3,NULL,&hamoksha,NULL);
+pthread_create (&t4,NULL,&receive_mails,NULL);
+
+
+
+pthread_join(t1,NULL);
+pthread_join(t2,NULL);
+pthread_join(t3,NULL);
+pthread_join(t4,NULL);
+
+sem_destroy;
+
+
+    return 0;
+}
